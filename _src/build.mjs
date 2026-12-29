@@ -1,8 +1,8 @@
 // 어디꺼 사이트 생성기: node _src/build.mjs   (자료는 _src/*.json, 결과는 저장소 맨 위에 쓴다)
 import fs from 'fs'; import path from 'path'; import vm from 'vm'; import { fileURLToPath } from 'url';
 const SRC = path.dirname(fileURLToPath(import.meta.url)), OUT = path.dirname(SRC), J = f => JSON.parse(fs.readFileSync(path.join(SRC, f), 'utf8'));
-const HOST = 'eodikkeo.com', BASE = 'https://' + HOST, TODAY = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), V = TODAY.replace(/-/g, '') + 'c';
-const AFF = process.env.AFF === '1' || false;   // 쿠팡 파트너스 계정에 이 주소를 등록한 뒤 true 로 바꾸면 파트너스 링크·상품 사진·고지문이 한꺼번에 켜진다
+const HOST = 'eodikkeo.com', BASE = 'https://' + HOST, TODAY = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), V = TODAY.replace(/-/g, '') + 'd';
+const AFF = true;   // 쿠팡 파트너스 계정에 이 주소를 등록한 뒤 true 로 바꾸면 파트너스 링크·상품 사진·고지문이 한꺼번에 켜진다
 const MAIL = 'rnrwndgur124@naver.com', NOTICE = '이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
 const D = J('items.json'), LOOKS = J('looks.json'), TXT = J('text.json'), DEAL = fs.existsSync(path.join(SRC, 'deals.json')) ? J('deals.json') : {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
