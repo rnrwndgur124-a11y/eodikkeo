@@ -1,8 +1,8 @@
 // 어디꺼 사이트 생성기: node _src/build.mjs   (자료는 _src/*.json, 결과는 저장소 맨 위에 쓴다)
 import fs from 'fs'; import path from 'path'; import vm from 'vm'; import { fileURLToPath } from 'url';
 const SRC = path.dirname(fileURLToPath(import.meta.url)), OUT = path.dirname(SRC), J = f => JSON.parse(fs.readFileSync(path.join(SRC, f), 'utf8'));
-const HOST = 'eodikkeo.com', BASE = 'https://' + HOST, TODAY = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), V = TODAY.replace(/-/g, '') + 'b';
-const AFF = false;   // 쿠팡 파트너스 계정에 이 주소를 등록한 뒤 true 로 바꾸면 파트너스 링크·상품 사진·고지문이 한꺼번에 켜진다
+const HOST = 'eodikkeo.com', BASE = 'https://' + HOST, TODAY = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), V = TODAY.replace(/-/g, '') + 'c';
+const AFF = process.env.AFF === '1' || false;   // 쿠팡 파트너스 계정에 이 주소를 등록한 뒤 true 로 바꾸면 파트너스 링크·상품 사진·고지문이 한꺼번에 켜진다
 const MAIL = 'rnrwndgur124@naver.com', NOTICE = '이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
 const D = J('items.json'), LOOKS = J('looks.json'), TXT = J('text.json'), DEAL = fs.existsSync(path.join(SRC, 'deals.json')) ? J('deals.json') : {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -15,7 +15,8 @@ const short = d => d.bs || d.brand.replace(/\s*\([^)]*\)\s*/g, '').trim() || d.b
 const STARS = [...new Set(D.map(d => d.who))].map(w => [w, D.filter(d => d.who === w)]).sort((a, b) => b[1].length - a[1].length);
 const surl = w => '/star/' + encodeURIComponent(w.replace(/\s+/g, '-')) + '/';
 const cq = q => 'https://www.coupang.com/np/search?q=' + encodeURIComponent(q);
-const deal = d => AFF && DEAL[d.id] && DEAL[d.id].u ? DEAL[d.id] : null, link = d => deal(d)?.u || cq(d.coup);
+const FRESH = x => Date.now() - Date.parse(x.d) < 8 * 864e5;   // 8일 넘은 가격·사진은 쓰지 않는다
+const deal = d => AFF && DEAL[d.id] && DEAL[d.id].u && FRESH(DEAL[d.id]) ? DEAL[d.id] : null, link = d => deal(d)?.u || cq(d.coup);
 const lum = h => { const n = parseInt((h || '#dddddd').slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S4 16 2.500 10.800C1.500 7 4 4.500 7 4.500c2.200 0 3.900 1.200 5 3 1.100-1.800 2.800-3 5-3 3 0 5.500 2.500 4.500 6.300C20 16 12 20.500 12 20.500z"/></svg>';
 const tile = (d, big) => { const p = deal(d); return p ? `<span class="tile ph"><img src="${esc(p.i)}" alt="${esc(short(d) + ' ' + d.name)}" loading="lazy" width="320" height="320"></span>` : `<span class="tile${lum(d.c) > .62 ? '' : ' dk'}${big ? ' big' : ''}" style="--c:${esc(d.c || '#dddddd')}">${ico(kind(d))}<b${short(d).length > 8 ? ' class="s"' : ''}>${esc(short(d))}</b><small>${esc(d.what)}</small></span>`; };
@@ -69,8 +70,7 @@ for (const d of D) {
 <div class="buy">${d.off ? `<a class="btn" href="${esc(d.off)}" target="_blank" rel="noopener">${esc(d.offn || '공식 몰')}</a>` : ''}${btn(d.off ? 'ln' : '')}<button class="btn ln hb2" type="button" data-id="${d.id}" aria-pressed="false">찜하기</button></div>${d.cpb ? '<p class="cap">본인이 쿠팡에서 샀다고 밝힌 제품입니다. 같은 판매자인지는 확인되지 않았습니다.</p>' : ''}</div></article>
 <article class="art"><h2>${esc(josa(d.who, '이', '가'))} 직접 한 이야기</h2>${para(main)}<h2>사기 전에 볼 점</h2>${d.tip.map(x => `<p>${esc(x)}</p>`).join('')}${log.length ? `<details class="log"><summary>어디꺼가 확인한 기록</summary>${para(log)}</details>` : ''}${G ? `<p><a class="more" href="/guide/${G.id}/">${esc(G.t)}</a></p>` : ''}
 <p class="src">위 출처의 내용을 우리 말로 정리한 글입니다. ${esc(josa(d.who, '이', '가'))} 이 제품을 광고하거나 권한다는 뜻이 아닙니다. 가격은 적힌 날짜 기준이라 바뀔 수 있습니다.</p></article>
-${same.length ? `<section class="w sec"><div class="hd"><h2>${esc(josa(d.who, '이', '가'))} 밝힌 다른 제품</h2><a href="${surl(d.who)}">모두 보기</a></div>${grid(same)}</section>` : ''}${o4.length ? `<section class="w sec"><div class="hd"><h2>다른 스타의 ${KN[k]}</h2><a href="/c/${k}/">모두 보기</a></div>${grid(o4)}</section>` : ''}
-<div class="cta"><span>${esc(full)}</span><a href="${esc(link(d))}" target="_blank" rel="noopener sponsored nofollow">쿠팡 가격</a></div>` });
+${same.length ? `<section class="w sec"><div class="hd"><h2>${esc(josa(d.who, '이', '가'))} 밝힌 다른 제품</h2><a href="${surl(d.who)}">모두 보기</a></div>${grid(same)}</section>` : ''}${o4.length ? `<section class="w sec"><div class="hd"><h2>다른 스타의 ${KN[k]}</h2><a href="/c/${k}/">모두 보기</a></div>${grid(o4)}</section>` : ''}` });
 }
 function para(S) { const o = []; for (let i = 0; i < S.length; i += 3) o.push(`<p>${esc(S.slice(i, i + 3).join(' '))}</p>`); if (S.length > 3 && S.length % 3 === 1) { const l = o.pop(); o[o.length - 1] = o[o.length - 1].replace('</p>', ' ' + l.slice(3)); } return o.join(''); }
 

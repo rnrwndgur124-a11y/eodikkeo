@@ -1,0 +1,21 @@
+name: deals
+on:
+  schedule:
+    - cron: '37 7 * * *'   # 매일 오후 4시 37분(한국 시간), 상품 정보 받기가 끝난 뒤
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/rnrwndgur124-a11y/progearnote/main/data/eodi/api.json -o /tmp/api.json
+          python3 _src/deals.py /tmp/api.json && python3 _src/text.py && node _src/build.mjs
+          git config user.name "eodikkeo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git diff --cached --quiet && exit 0
+          git commit -m "쿠팡 가격 갱신" && git pull --rebase origin main && git push origin HEAD:main
