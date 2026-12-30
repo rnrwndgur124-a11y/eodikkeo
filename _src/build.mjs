@@ -45,7 +45,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <nav aria-label="주 메뉴"><div class="w">${NAV.map(([h, n]) => `<a href="${h}"${cur === h ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</div></nav></header>
 ${aff ? `<p class="ad">${AFF ? NOTICE : '쿠팡 버튼은 쿠팡 검색 결과로 이어집니다. 파는 곳과 정품 여부는 상품 화면에서 확인하세요.'}</p>` : ''}<main>${body}</main>
 <footer><div class="w"><b>어디꺼</b><p>스타 본인이 직접 밝힌 제품만 출처와 함께 정리합니다. 스타의 사진은 쓰지 않으며, 스타가 제품을 광고하거나 권한다는 뜻이 아닙니다. 첫 화면의 인물은 AI로 만든 가상 모델입니다.</p><p class="fl"><a href="/about/">소개와 기준</a><a href="/looks/">무대 착장</a><a href="/contact/">문의·수정 요청</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a></p><p>운영자 국중혁 · ${MAIL}<br>© 2026 어디꺼</p></div></footer>
-<script src="/app.js?v=${V}" defer></script></body></html>`;
+<script src="/app.js?v=${V}" defer></script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "904f6bf4946640888ab6c01540310d9f"}'></script></body></html>`;
   const f = path.join(OUT, u.endsWith('.html') ? u : decodeURIComponent(u) + 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, h);
   if (index) MAP.push(u); REP.push([u, index, wc(body), t]);
 }
